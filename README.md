@@ -7,7 +7,8 @@
 ## 与 TWRP/PBRP 版的区别
 
 - 主题、LOGO、配色全部使用 OrangeFox 自带资源，不替换
-- 启动页保留 OrangeFox 自带 LOGO 与布局，仅在底部补一行 `by Rosemary`
+- 启动页、主题、LOGO、配色全部保持 OrangeFox 原版，不再添加 `by Rosemary` 文字
+- About 页面维护者卡片头像替换为 GitHub 头像（`lszaimama-cell`）
 - 署名：`OF_MAINTAINER := Rosemary`、`TW_DEVICE_VERSION := Rosemary`、
   `FOX_BUILD_TYPE := Rosemary`，构建产物名 `OrangeFox-R12.0-Rosemary-sagit.img`
 - 设备树保持 `twrp_sagit-eng`（OrangeFox 从 `TARGET_PRODUCT=twrp_sagit` 取 `sagit`）
@@ -31,7 +32,6 @@
 - `0001-of-partitionmanager-reinit-fscrypt-keys.patch`：Decrypt_Device 重新 Decrypt_DE
 - `0002-of-twrp-dynamic-fstab-a16-a17.patch`：Android 16/17 动态 fstab；A16 时同时替换
   `/etc/recovery.fstab`（vold 的 `fs_mgr::ReadDefaultFstab()` 读这个文件）
-- `0007-of-splash-by-rosemary.patch`：启动页底部加 `by Rosemary`
 
 OrangeFox 自带的	data backup size 优化、硬件按键导航和截图快捷键保持原样。
 

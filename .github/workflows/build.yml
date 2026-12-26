@@ -96,6 +96,10 @@ jobs:
             https://github.com/xiaomi-msm8998-devs/twrp_device_xiaomi_sagit \
             device/xiaomi/sagit
 
+          # OrangeFox About -> Maintainer card avatar (GitHub avatar)
+          cp "$GITHUB_WORKSPACE/assets/maintainer_avatar.png" \
+            bootable/recovery/gui/theme/portrait_hdpi/images/Default/About/maintainer.png
+
           cp "$SRC/kernel/Image.gz-dtb" device/xiaomi/sagit/prebuilt/Image.gz-dtb
           cp "$SRC/fstab/recovery.fstab" device/xiaomi/sagit/recovery/root/system/etc/recovery.fstab
           cp "$SRC/fstab/twrp.fstab" device/xiaomi/sagit/recovery/root/system/etc/twrp.fstab
@@ -123,8 +127,7 @@ jobs:
           (cd bootable/recovery && \
             git apply "$P/0003-recovery-reload-fscrypt-keys-on-data-mount.patch" && \
             git apply "$P/0001-of-partitionmanager-reinit-fscrypt-keys.patch" && \
-            git apply "$P/0002-of-twrp-dynamic-fstab-a16-a17.patch" && \
-            git apply "$P/0007-of-splash-by-rosemary.patch")
+            git apply "$P/0002-of-twrp-dynamic-fstab-a16-a17.patch")
 
       - name: Build OrangeFox recoveryimage
         run: |
