@@ -97,6 +97,7 @@ jobs:
           # Use the 4.4.185 OrangeFox kernel from KextNor's sagit build
           cp "$GITHUB_WORKSPACE/assets/Image-4.4.185.gz-dtb" device/xiaomi/sagit/prebuilt/Image.gz-dtb
 
+          mkdir -p device/xiaomi/sagit/recovery/root/etc
           cp "$GITHUB_WORKSPACE/fstab-legacy/recovery.fstab" device/xiaomi/sagit/recovery.fstab
           cp "$GITHUB_WORKSPACE/fstab-legacy/twrp.fstab" device/xiaomi/sagit/recovery/root/etc/twrp.fstab
 
