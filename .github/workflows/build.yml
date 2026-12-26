@@ -136,7 +136,15 @@ jobs:
           export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
           export OF_MAINTAINER=Rosemary
           export TW_DEVICE_VERSION=Rosemary
+          # OrangeFox's envsetup ends with "[ -s ... ] && echo", which returns 1
+          # when the optional vts file is absent. Under bash -e that aborts the
+          # step even though envsetup succeeded.
+          set +e
           source build/envsetup.sh
+          env_ret=$?
+          set -e
+          echo "envsetup returned $env_ret"
+          type lunch
           lunch twrp_sagit-eng
           mka -j"$(nproc)" adbd recoveryimage
 
