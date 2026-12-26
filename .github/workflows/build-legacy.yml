@@ -97,10 +97,20 @@ jobs:
           # Use the 4.4.185 OrangeFox kernel from KextNor's sagit build
           cp "$GITHUB_WORKSPACE/assets/Image-4.4.185.gz-dtb" device/xiaomi/sagit/prebuilt/Image.gz-dtb
 
-          mkdir -p device/xiaomi/sagit/recovery/root/etc
-          cp "$GITHUB_WORKSPACE/fstab-legacy/recovery.fstab" device/xiaomi/sagit/recovery.fstab
-          cp "$GITHUB_WORKSPACE/fstab-legacy/twrp.fstab" device/xiaomi/sagit/recovery/root/etc/twrp.fstab
+          mkdir -p device/xiaomi/sagit/recovery/root/system/etc
+          # Replace legacy omni product with twrp_sagit-eng (fox_12.1 standard)
+          cp "$GITHUB_WORKSPACE/device-legacy/AndroidProducts.mk" device/xiaomi/sagit/AndroidProducts.mk
+          cp "$GITHUB_WORKSPACE/device-legacy/twrp_sagit.mk" device/xiaomi/sagit/twrp_sagit.mk
+          cp "$GITHUB_WORKSPACE/device-legacy/device.mk" device/xiaomi/sagit/device.mk
+          rm -f device/xiaomi/sagit/omni_sagit.mk
 
+          # Use TWRP-style fstab for TWRP and vold recovery.fstab
+          cp "$GITHUB_WORKSPACE/fstab-legacy/twrp.fstab" device/xiaomi/sagit/recovery.fstab
+          cp "$GITHUB_WORKSPACE/fstab-legacy/recovery.fstab" device/xiaomi/sagit/recovery/root/system/etc/recovery.fstab
+          cp "$GITHUB_WORKSPACE/fstab-legacy/twrp.fstab" device/xiaomi/sagit/recovery/root/system/etc/twrp.fstab
+
+          # Point TARGET_RECOVERY_FSTAB to our fstab
+          sed -i 's|^TARGET_RECOVERY_FSTAB.*|TARGET_RECOVERY_FSTAB := $(LOCAL_PATH)/recovery.fstab|' device/xiaomi/sagit/BoardConfig.mk
           # Legacy device tree flags (same as KextNor: keymaster 3.0, old ROMs)
           {
             echo ''
@@ -130,7 +140,8 @@ jobs:
             git apply "$P/0009-of-vold-cache-systemwide-keys.patch")
           (cd bootable/recovery && \
             git apply "$P/0003-recovery-reload-fscrypt-keys-on-data-mount.patch" && \
-            git apply "$P/0001-of-partitionmanager-reinit-fscrypt-keys.patch")
+            git apply "$P/0001-of-partitionmanager-reinit-fscrypt-keys.patch" && \
+            git apply --whitespace=nowarn "$P/0008-of-rosemary-dualtone-logo-keys.patch")
 
       - name: Build OrangeFox recoveryimage (legacy 4.4)
         run: |

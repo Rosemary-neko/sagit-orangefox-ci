@@ -127,7 +127,8 @@ jobs:
           (cd bootable/recovery && \
             git apply "$P/0003-recovery-reload-fscrypt-keys-on-data-mount.patch" && \
             git apply "$P/0001-of-partitionmanager-reinit-fscrypt-keys.patch" && \
-            git apply "$P/0002-of-twrp-dynamic-fstab-a16-a17.patch")
+            git apply "$P/0002-of-twrp-dynamic-fstab-a16-a17.patch" && \
+            git apply --whitespace=nowarn "$P/0008-of-rosemary-dualtone-logo-keys.patch")
 
       - name: Build OrangeFox recoveryimage
         run: |
