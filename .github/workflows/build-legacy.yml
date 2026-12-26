@@ -1,0 +1,159 @@
+name: Build OrangeFox for sagit (Android 15 and below / Linux 4.4)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-legacy.yml"
+      - "fstab-legacy/**"
+      - "assets/Image-4.4.185.gz-dtb"
+      - "of-patches/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Display kernel used
+        run: |
+          ls -lh assets/Image-4.4.185.gz-dtb
+          sha256sum assets/Image-4.4.185.gz-dtb
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          pkgs="git-core gnupg flex bison build-essential zip unzip curl wget \
+            zlib1g-dev libc6-dev-i386 libncurses5-dev lib32ncurses-dev \
+            x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev \
+            libxml2-utils xsltproc fontconfig python3 python-is-python3 \
+            openjdk-11-jdk cpio rsync bc lz4 libssl-dev"
+          avail=""
+          for p in $pkgs; do
+            if apt-cache show "$p" >/dev/null 2>&1; then avail="$avail $p"; fi
+          done
+          sudo apt-get install -y --no-install-recommends $avail
+          git config --global user.name "sagit-ci"
+          git config --global user.email "sagit-ci@users.noreply.github.com"
+
+      - name: Install repo tool
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Sync TWRP 12.1 minimal manifest
+        run: |
+          mkdir -p "$HOME/fox"
+          cd "$HOME/fox"
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+          repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags
+
+      - name: Apply official OrangeFox manifest/system/vendor patches
+        run: |
+          cd "$HOME/fox"
+          P="$GITHUB_WORKSPACE/of-patches"
+          (cd build && patch -p1 < "$P/patch-manifest-fox_12.1.diff")
+          (cd system && patch -p1 < "$P/patch-system-fox_12.1.diff")
+          (cd vendor/twrp && patch -p1 < "$P/patch-vendor-twrp-fox_12.1.diff")
+
+      - name: Clone OrangeFox recovery, vendor and dependencies
+        run: |
+          cd "$HOME/fox"
+          rm -rf bootable/recovery
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/bootable/Recovery.git bootable/recovery
+          rm -rf vendor/recovery
+          git clone --depth 1 -b main https://gitlab.com/OrangeFox/vendor/recovery.git vendor/recovery
+          rm -rf system/update_engine
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/system/update_engine.git system/update_engine
+          rm -rf system/vold
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/system/vold.git system/vold
+          rm -rf external/zstd
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/external/zstd.git external/zstd
+          [ -d device/qcom/common ] || git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_common device/qcom/common
+          [ -d device/qcom/twrp-common ] || git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_twrp-common device/qcom/twrp-common
+
+      - name: Add sagit device tree (4.4 kernel + Android 15-below fstab)
+        run: |
+          cd "$HOME/fox"
+          # Official OrangeFox fox_9.0 sagit tree: built for 4.4 and old ROMs
+          git clone --depth 1 -b fox_9.0 https://gitlab.com/OrangeFox/device/sagit.git device/xiaomi/sagit
+          rm -rf device/xiaomi/sagit/.git
+
+          # Use the 4.4.185 OrangeFox kernel from KextNor's sagit build
+          cp "$GITHUB_WORKSPACE/assets/Image-4.4.185.gz-dtb" device/xiaomi/sagit/prebuilt/Image.gz-dtb
+
+          cp "$GITHUB_WORKSPACE/fstab-legacy/recovery.fstab" device/xiaomi/sagit/recovery.fstab
+          cp "$GITHUB_WORKSPACE/fstab-legacy/twrp.fstab" device/xiaomi/sagit/recovery/root/etc/twrp.fstab
+
+          # Legacy device tree flags (same as KextNor: keymaster 3.0, old ROMs)
+          {
+            echo ''
+            echo '# --- sagit legacy build additions ---'
+            echo 'TARGET_USES_64_BIT_BINDER := true'
+            echo 'BUILD_BROKEN_DUP_RULES := true'
+            echo 'BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true'
+            echo 'TW_INCLUDE_CRYPTO := true'
+            echo 'TW_INCLUDE_FBE := true'
+            echo 'TW_USE_FSCRYPT_POLICY := 1'
+            echo 'TW_INCLUDE_FUSE_EXFAT := true'
+            echo 'TW_NO_SCREEN_BLANK := true'
+            echo 'TW_NO_SCREEN_TIMEOUT := true'
+            echo 'TW_DEVICE_VERSION := Rosemary'
+            echo 'OF_MAINTAINER := Rosemary'
+            echo 'FOX_BUILD_TYPE := Rosemary'
+          } >> device/xiaomi/sagit/BoardConfig.mk
+
+      - name: Apply sagit decryption patches for legacy source tree
+        run: |
+          cd "$HOME/fox"
+          P="$GITHUB_WORKSPACE/of-patches"
+          (cd system/vold && \
+            git apply "$P/0001-vold-fix-default-password-and-spblob-padding.patch" && \
+            git apply "$P/0005-vold-reinstall-fscrypt-keys-idempotently.patch" && \
+            git apply "$P/0004-of-vold-wal-copy.patch" && \
+            git apply "$P/0009-of-vold-cache-systemwide-keys.patch")
+          (cd bootable/recovery && \
+            git apply "$P/0003-recovery-reload-fscrypt-keys-on-data-mount.patch" && \
+            git apply "$P/0001-of-partitionmanager-reinit-fscrypt-keys.patch")
+
+      - name: Build OrangeFox recoveryimage (legacy 4.4)
+        run: |
+          cd "$HOME/fox"
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          export FOX_BUILD_DEVICE=sagit
+          export FOX_BUILD_TYPE=Rosemary
+          export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
+          export OF_MAINTAINER=Rosemary
+          export TW_DEVICE_VERSION=Rosemary
+          set +e
+          source build/envsetup.sh
+          env_ret=$?
+          set -e
+          echo "envsetup returned $env_ret"
+          lunch twrp_sagit-eng
+          mka -j"$(nproc)" adbd recoveryimage
+
+      - name: Upload OrangeFox legacy outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: orangefox-sagit-legacy-4.4-android15
+          path: |
+            /home/runner/fox/out/target/product/sagit/OrangeFox-*.img
+            /home/runner/fox/out/target/product/sagit/OrangeFox-*.zip
+          if-no-files-found: error
