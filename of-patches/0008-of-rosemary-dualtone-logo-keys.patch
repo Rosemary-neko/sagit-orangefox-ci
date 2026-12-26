@@ -6453,7 +6453,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/gui/theme/portrait_hdpi/pages/customization.xml b/gui/theme/portrait_hdpi/pages/customization.xml
-index 3d5cc9b..4b24b70 100644
+index 3d5cc9b..698a13e 100644
 --- a/gui/theme/portrait_hdpi/pages/customization.xml
 +++ b/gui/theme/portrait_hdpi/pages/customization.xml
 @@ -1611,6 +1611,55 @@
@@ -6575,7 +6575,7 @@ index 3d5cc9b..4b24b70 100644
  							" > /tmp/orangefox/ramdisk/twres/splash.xml;
 +							if [[ '%spl_logo_type%' = 'r' ]]; then
 +								cp "/twres/images/Splash/logo_rosemary.png" "/tmp/orangefox/ramdisk/twres/images/Splash/logo_rosemary.png";
-+								sed -i 's|SVG/Logos/logo_r.svg|Splash/logo_rosemary|g; s|scale="2.0"|scale="1.0"|g; s|<text>OrangeFox</text>|<text>Rosemary</text>|g' /tmp/orangefox/ramdisk/twres/splash.xml;
++								sed -i 's|SVG/Logos/logo_r.svg|Splash/logo_rosemary|g; s|scale="2.0"|scale="1.0"|g; ' /tmp/orangefox/ramdisk/twres/splash.xml;
 +							fi;
  						else
  							cat "/twres/themes/sed/splash_orig.xml" > /tmp/orangefox/ramdisk/twres/splash.xml;
@@ -6653,7 +6653,7 @@ index 7dcffc2..71bc717 100644
  		<variable name="ws_cards_x2" value="412"/>
  		<variable name="ws_cards_x3" value="668"/>
 diff --git a/gui/theme/portrait_hdpi/splash.xml b/gui/theme/portrait_hdpi/splash.xml
-index 788d80a..71e5b89 100644
+index 788d80a..4ca81ee 100644
 --- a/gui/theme/portrait_hdpi/splash.xml
 +++ b/gui/theme/portrait_hdpi/splash.xml
 @@ -1,37 +1,30 @@
@@ -6706,20 +6706,13 @@ index 788d80a..71e5b89 100644
  
  			<image>
  				<image resource="splash_bg"/>
-@@ -40,13 +33,13 @@
+@@ -40,7 +33,7 @@
  
  			<image>
  				<image resource="splash_logo"/>
 -				<placement x="540" y="%center_y%" placement="4"/>
 +				<placement x="540" y="%center_y%-40" placement="4"/>
  			</image>
- 
- 			<text style="menu_text">
- 				<placement x="540" y="%of%" placement="4"/>
- 				<font resource="of" color="#ffffff"/>
--				<text>OrangeFox</text>
-+				<text>Rosemary</text>
- 			</text>
  
  			<text style="menu_text">
 diff --git a/gui/theme/portrait_hdpi/themes/accent.xml b/gui/theme/portrait_hdpi/themes/accent.xml
@@ -6775,7 +6768,7 @@ index 770e66f..38bbb48 100644
  		<variable name="theme_accent" value="#ACCENT_NAME#"/>
  	</variables>
 diff --git a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-index 1e2b4db..71e5b89 100644
+index 1e2b4db..4ca81ee 100644
 --- a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
 +++ b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
 @@ -1,37 +1,30 @@
@@ -6826,20 +6819,13 @@ index 1e2b4db..71e5b89 100644
  
  			<image>
  				<image resource="splash_bg"/>
-@@ -40,13 +33,13 @@
+@@ -40,7 +33,7 @@
  
  			<image>
  				<image resource="splash_logo"/>
 -				<placement x="540" y="%center_y%" placement="4"/>
 +				<placement x="540" y="%center_y%-40" placement="4"/>
  			</image>
- 
- 			<text style="menu_text">
- 				<placement x="540" y="%of%" placement="4"/>
- 				<font resource="of" color="#ffffff"/>
--				<text>OrangeFox</text>
-+				<text>Rosemary</text>
- 			</text>
  
  			<text style="menu_text">
 diff --git a/gui/theme/portrait_hdpi/themes/style.xml b/gui/theme/portrait_hdpi/themes/style.xml
