@@ -85,8 +85,8 @@ jobs:
           git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/system/vold.git system/vold
           rm -rf external/zstd
           git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/external/zstd.git external/zstd
-          git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_common device/qcom/common
-          git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_twrp-common device/qcom/twrp-common
+          [ -d device/qcom/common ] || git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_common device/qcom/common
+          [ -d device/qcom/twrp-common ] || git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_twrp-common device/qcom/twrp-common
 
       - name: Add sagit device tree (kernel + Android 16/17 fstab + Rosemary signature)
         run: |
