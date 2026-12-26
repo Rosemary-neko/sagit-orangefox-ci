@@ -1,0 +1,150 @@
+name: Build OrangeFox for sagit (Android 16/17 / Linux 4.19)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build.yml"
+      - "of-patches/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Clone TWRP device tree assets (sagit-twrp-ci)
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/src"
+          git clone --depth 1 https://github.com/lszaimama-cell/sagit-twrp-ci.git "$GITHUB_WORKSPACE/src/sagit-twrp-ci"
+          test -s "$GITHUB_WORKSPACE/src/sagit-twrp-ci/kernel/Image.gz-dtb" || \
+            curl -sSL --retry 3 -o "$GITHUB_WORKSPACE/src/sagit-twrp-ci/kernel/Image.gz-dtb" \
+              "https://github.com/lszaimama-cell/sagit-twrp-ci/releases/download/kernel-4.19/Image.gz-dtb"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          pkgs="git-core gnupg flex bison build-essential zip unzip curl wget \
+            zlib1g-dev libc6-dev-i386 libncurses5-dev lib32ncurses-dev \
+            x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev \
+            libxml2-utils xsltproc fontconfig python3 python-is-python3 \
+            openjdk-11-jdk cpio rsync bc lz4 libssl-dev"
+          avail=""
+          for p in $pkgs; do
+            if apt-cache show "$p" >/dev/null 2>&1; then avail="$avail $p"; fi
+          done
+          sudo apt-get install -y --no-install-recommends $avail
+          git config --global user.name "sagit-ci"
+          git config --global user.email "sagit-ci@users.noreply.github.com"
+
+      - name: Install repo tool
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Sync TWRP 12.1 minimal manifest
+        run: |
+          mkdir -p "$HOME/fox"
+          cd "$HOME/fox"
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+          repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags
+
+      - name: Apply official OrangeFox manifest/system/vendor patches
+        run: |
+          cd "$HOME/fox"
+          P="$GITHUB_WORKSPACE/of-patches"
+          (cd build && patch -p1 < "$P/patch-manifest-fox_12.1.diff")
+          (cd system && patch -p1 < "$P/patch-system-fox_12.1.diff")
+          (cd vendor/twrp && patch -p1 < "$P/patch-vendor-twrp-fox_12.1.diff")
+
+      - name: Clone OrangeFox recovery, vendor and dependencies
+        run: |
+          cd "$HOME/fox"
+          rm -rf bootable/recovery
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/bootable/Recovery.git bootable/recovery
+          rm -rf vendor/recovery
+          git clone --depth 1 -b main https://gitlab.com/OrangeFox/vendor/recovery.git vendor/recovery
+          rm -rf system/update_engine
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/system/update_engine.git system/update_engine
+          rm -rf system/vold
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/system/vold.git system/vold
+          rm -rf external/zstd
+          git clone --depth 1 -b fox_12.1 https://gitlab.com/OrangeFox/external/zstd.git external/zstd
+          git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_common device/qcom/common
+          git clone --depth 1 -b android-12.1 https://github.com/TeamWin/android_device_qcom_twrp-common device/qcom/twrp-common
+
+      - name: Add sagit device tree (kernel + Android 16/17 fstab + Rosemary signature)
+        run: |
+          cd "$HOME/fox"
+          SRC="$GITHUB_WORKSPACE/src/sagit-twrp-ci"
+          git clone --depth 1 -b android-12.1 \
+            https://github.com/xiaomi-msm8998-devs/twrp_device_xiaomi_sagit \
+            device/xiaomi/sagit
+
+          cp "$SRC/kernel/Image.gz-dtb" device/xiaomi/sagit/prebuilt/Image.gz-dtb
+          cp "$SRC/fstab/recovery.fstab" device/xiaomi/sagit/recovery/root/system/etc/recovery.fstab
+          cp "$SRC/fstab/twrp.fstab" device/xiaomi/sagit/recovery/root/system/etc/twrp.fstab
+          cp "$SRC/fstab-a16/recovery.fstab" device/xiaomi/sagit/recovery/root/system/etc/recovery-a16.fstab
+          cp "$SRC/fstab-a16/twrp.fstab" device/xiaomi/sagit/recovery/root/system/etc/twrp-a16.fstab
+
+          printf '\nBOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc/1da4000.ufshc loop.max_part=7\n' \
+            >> device/xiaomi/sagit/BoardConfig.mk
+          sed -i 's/^TW_DEVICE_VERSION :=.*/TW_DEVICE_VERSION := Rosemary/' \
+            device/xiaomi/sagit/BoardConfig.mk
+          printf '\nTW_USE_LEGACY_BATTERY_SERVICES := true\nTW_CUSTOM_BATTERY_PATH := /sys/class/power_supply/battery\n' \
+            >> device/xiaomi/sagit/BoardConfig.mk
+          printf '\nTW_DEFAULT_LANGUAGE := zh_CN\nOF_MAINTAINER := Rosemary\nFOX_BUILD_TYPE := Rosemary\n' \
+            >> device/xiaomi/sagit/BoardConfig.mk
+
+      - name: Apply sagit decryption + fstab + Rosemary splash patches
+        run: |
+          cd "$HOME/fox"
+          P="$GITHUB_WORKSPACE/of-patches"
+          (cd system/vold && \
+            git apply "$P/0001-vold-fix-default-password-and-spblob-padding.patch" && \
+            git apply "$P/0005-vold-reinstall-fscrypt-keys-idempotently.patch" && \
+            git apply "$P/0004-of-vold-wal-copy.patch" && \
+            git apply "$P/0009-of-vold-cache-systemwide-keys.patch")
+          (cd bootable/recovery && \
+            git apply "$P/0003-recovery-reload-fscrypt-keys-on-data-mount.patch" && \
+            git apply "$P/0001-of-partitionmanager-reinit-fscrypt-keys.patch" && \
+            git apply "$P/0002-of-twrp-dynamic-fstab-a16-a17.patch" && \
+            git apply "$P/0007-of-splash-by-rosemary.patch")
+
+      - name: Build OrangeFox recoveryimage
+        run: |
+          cd "$HOME/fox"
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          export FOX_BUILD_DEVICE=sagit
+          export FOX_BUILD_TYPE=Rosemary
+          export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
+          export OF_MAINTAINER=Rosemary
+          export TW_DEVICE_VERSION=Rosemary
+          source build/envsetup.sh
+          lunch twrp_sagit-eng
+          mka -j"$(nproc)" adbd recoveryimage
+
+      - name: Upload OrangeFox outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: orangefox-sagit-android16-17-4.19
+          path: |
+            /home/runner/fox/out/target/product/sagit/OrangeFox-*.img
+            /home/runner/fox/out/target/product/sagit/OrangeFox-*.zip
+          if-no-files-found: error

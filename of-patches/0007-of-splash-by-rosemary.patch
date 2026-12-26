@@ -1,0 +1,17 @@
+diff --git a/gui/theme/portrait_hdpi/splash.xml b/gui/theme/portrait_hdpi/splash.xml
+index 788d80a..0b091d2 100644
+--- a/gui/theme/portrait_hdpi/splash.xml
++++ b/gui/theme/portrait_hdpi/splash.xml
+@@ -54,6 +54,12 @@
+ 				<font resource="recovery" color="#ffffff"/>
+ 				<text>Recovery</text>
+ 			</text>
++
++			<text style="menu_text">
++				<placement x="540" y="%screen_h%-230" placement="4"/>
++				<font resource="recovery" color="#ffffff"/>
++				<text>by Rosemary</text>
++			</text>
+ 		</page>
+ 	</pages>
+ </recovery>
