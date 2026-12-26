@@ -1,8 +1,8 @@
 diff --git a/gui/gui.cpp b/gui/gui.cpp
-index e03fe91..7380b5e 100644
+index e03fe91..49ba41a 100644
 --- a/gui/gui.cpp
 +++ b/gui/gui.cpp
-@@ -282,35 +282,45 @@ bool InputHandler::processInput(int timeout_ms)
+@@ -282,35 +282,43 @@ bool InputHandler::processInput(int timeout_ms)
  		break;
  
  	case EV_KEY:
@@ -39,10 +39,8 @@ index e03fe91..7380b5e 100644
 +		// Handle them here instead of routing through HardwareKeyboard, which
 +		// leaves key repeat (mLastKey) stuck on KEY_MENU/KEY_HOME and keeps
 +		// key_status in KS_KEY_PRESSED so chord timing is broken.
-+		if (ev.code == KEY_MENU || ev.code == KEY_HOME || ev.code == KEY_APP_SWITCH ||
++		if (ev.code == KEY_MENU || ev.code == KEY_HOME ||
 +		    ev.code == KEY_BACK || ev.code == KEY_HOMEPAGE) {
-+			if (ev.code == KEY_APP_SWITCH)
-+				ev.code = KEY_MENU; // some kernels report MENU as APP_SWITCH
 +			if (ev.value == 1) {
 +				// Ignore repeats while held; execute on release like normal buttons
 +				blankTimer.resetTimerAndUnblank();
@@ -77,7 +75,7 @@ index e03fe91..7380b5e 100644
  			process_EV_KEY(ev);
  		}
  		break;
-@@ -357,19 +367,34 @@ void InputHandler::processHoldAndRepeat()
+@@ -357,19 +365,34 @@ void InputHandler::processHoldAndRepeat()
  		LOGEVENT("KEY_HOLD: %ld\n", mtime);
  		mime = mtime;
  		gettimeofday(&touchStart, NULL);
@@ -121,7 +119,7 @@ index e03fe91..7380b5e 100644
  		}
  	}
  	else if (key_status == KS_KEY_PRESSED && kb->AreKeysPressed(KEY_VOLUMEUP, KEY_VOLUMEDOWN) && mtime >= 3000)
-@@ -471,7 +496,9 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -471,7 +494,9 @@ void InputHandler::process_EV_KEY(input_event& ev)
  		else
  			kb->KeyUp(KEY_BACK);
  	} else if (ev.value != 0) {
@@ -132,7 +130,7 @@ index e03fe91..7380b5e 100644
  #ifdef TW_USE_KEY_CODE_TOUCH_SYNC
  		if (ev.code == TW_USE_KEY_CODE_TOUCH_SYNC) {
  			LOGEVENT("key code %i key press == touch start %i %i\n", TW_USE_KEY_CODE_TOUCH_SYNC, x, y);
-@@ -479,6 +506,21 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -479,6 +504,21 @@ void InputHandler::process_EV_KEY(input_event& ev)
  			return;
  		}
  #endif
@@ -154,7 +152,7 @@ index e03fe91..7380b5e 100644
  		if (kb->KeyDown(ev.code) >= 0) {
  			// Key repeat is enabled for this key
  			key_status = KS_KEY_PRESSED;
-@@ -518,10 +560,10 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -518,10 +558,10 @@ void InputHandler::process_EV_KEY(input_event& ev)
  				}
  			}
  		}

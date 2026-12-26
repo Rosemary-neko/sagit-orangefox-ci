@@ -118,6 +118,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/fstab-legacy/recovery.fstab" device/xiaomi/sagit/recovery/root/system/etc/recovery.fstab
           cp "$GITHUB_WORKSPACE/fstab-legacy/twrp.fstab" device/xiaomi/sagit/recovery/root/system/etc/twrp.fstab
 
+          sed -i 's/^export //' device/xiaomi/sagit/BoardConfig.mk
+          sed -i 's/^export CROSS_COMPILE_ARM32/CROSS_COMPILE_ARM32/' device/xiaomi/sagit/BoardConfig.mk
           # Point TARGET_RECOVERY_FSTAB to our fstab
           sed -i 's|^TARGET_RECOVERY_FSTAB.*|TARGET_RECOVERY_FSTAB := $(LOCAL_PATH)/recovery.fstab|' device/xiaomi/sagit/BoardConfig.mk
           # Legacy device tree flags (same as KextNor: keymaster 3.0, old ROMs)
