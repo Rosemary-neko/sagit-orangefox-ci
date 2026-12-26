@@ -34,6 +34,14 @@ jobs:
             curl -sSL --retry 3 -o "$GITHUB_WORKSPACE/src/sagit-twrp-ci/kernel/Image.gz-dtb" \
               "https://github.com/lszaimama-cell/sagit-twrp-ci/releases/download/kernel-4.19/Image.gz-dtb"
 
+      - name: Add swap space for build stability
+        run: |
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -150,7 +158,16 @@ jobs:
           echo "envsetup returned $env_ret"
           type lunch
           lunch twrp_sagit-eng
-          mka -j"$(nproc)" adbd recoveryimage
+          set -o pipefail
+          mka -j6 adbd recoveryimage 2>&1 | tee "$HOME/build.log" || {
+            echo "=== Build failed: last 80 log lines ==="
+            tail -80 "$HOME/build.log"
+            echo "=== dmesg oom tail ==="
+            sudo dmesg | tail -30 || true
+            echo "=== disk space ==="
+            df -h
+            exit 1
+          }
 
       - name: Upload OrangeFox outputs
         uses: actions/upload-artifact@v4
