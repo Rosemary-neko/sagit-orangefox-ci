@@ -6453,7 +6453,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/gui/theme/portrait_hdpi/pages/customization.xml b/gui/theme/portrait_hdpi/pages/customization.xml
-index 3d5cc9b..87ca4b9 100644
+index 3d5cc9b..4b24b70 100644
 --- a/gui/theme/portrait_hdpi/pages/customization.xml
 +++ b/gui/theme/portrait_hdpi/pages/customization.xml
 @@ -1611,6 +1611,55 @@
@@ -6512,6 +6512,21 @@ index 3d5cc9b..87ca4b9 100644
  			<action>
  				<condition var1="theme_accent_tmp" op="modified"/>
  				<action function="set">needs_repack=1</action>
+@@ -1645,11 +1694,11 @@
+ 			<button style="actionbar">
+ 				<condition var1="spl_bg_user" var2="1"/>
+ 				<placement x="%ab_btn1_x%" y="%ab_y%" placement="4"/>
+-				<action function="set">spl_bg_user=0</action>
++				<action function="set">spl_bg_user=1</action>
+ 				<action function="set">spl_bg_on=0</action>
+-				<action function="set">spl_logo_type=o</action>
++				<action function="set">spl_logo_type=r</action>
+ 				<action function="set">spl_ofr=1</action>
+-				<action function="set">spl_bg_color=#000000</action>
++				<action function="set">spl_bg_color=#ED6F02</action>
+ 				<action function="page">ext_custom_splash</action>
+ 			</button>
+ 
 @@ -1736,6 +1785,7 @@
  				<listitem name="{@spl_image}">#00000000</listitem>
  				<listitem name="{@spl_accent}"><condition var1="accent" op="!=" var2="#d86100"/><condition var1="accent" op="!=" var2="#ed6f02"/>%accent%</listitem>
@@ -6637,6 +6652,76 @@ index 7dcffc2..71bc717 100644
  		<variable name="ws_cards_x1" value="156"/>
  		<variable name="ws_cards_x2" value="412"/>
  		<variable name="ws_cards_x3" value="668"/>
+diff --git a/gui/theme/portrait_hdpi/splash.xml b/gui/theme/portrait_hdpi/splash.xml
+index 788d80a..71e5b89 100644
+--- a/gui/theme/portrait_hdpi/splash.xml
++++ b/gui/theme/portrait_hdpi/splash.xml
+@@ -1,37 +1,30 @@
+ <?xml version="1.0"?>
+-<!-- 
+-	OrangeFox Splash by OrangeFox Team
+-    Background logo idea by KMP design
+--->
+ <recovery>
+ 	<details>
+-		<resolution width="1080" h="1920"/>
++		<resolution width="1080" height="1920"/>
++		<author>Rosemary</author>
++		<title>OrangeFox Red Rosemary Splash</title>
++		<description>OrangeFox official red splash with Rosemary logo</description>
+ 		<themeversion>3</themeversion>
+ 	</details>
+-	
++
+ 	<resources>
+-		<image name="splash_logo" filename="SVG/Logos/logo_o.svg" retainaspect="1" scale="2.0"/>
+-		<image name="splash_bg" filename="Splash/user" retainaspect="1"/>
+-		<font name="of" filename="InterDisplay-Medium.ttf" size="64"/>
+-		<font name="recovery" filename="InterDisplay-Regular.ttf" size="52"/>
++		<image name="splash_logo" filename="Splash/logo_rosemary" retainaspect="1"/>
++		<image name="splash_bg" filename="Splash/original" retainaspect="1"/>
++		<font name="of" filename="EuclidFlex-Medium.ttf" size="64"/>
++		<font name="recovery" filename="EuclidFlex-Regular.ttf" size="52"/>
+ 	</resources>
+ 
+ 	<variables>
+-		<variable name="of" value="%screen_h%-400"/>
+-		<variable name="rec" value="%screen_h%-320"/>
++		<variable name="of" value="%screen_h%-380"/>
++		<variable name="rec" value="%screen_h%-300"/>
+ 		<variable name="screen_width" value="1080"/>
+ 		<variable name="screen_height" value="1920"/>
+-		<variable name="header_color" value="#000000"/>
+-		<variable name="background_color" value="#000000"/>
+ 	</variables>
+ 
+ 	<pages>
+ 		<page name="splash">
+-			<background color="%background_color%"/>
+-
+-			<fill color="%header_color%">
+-				<placement x="0" y="0" w="%screen_width%" h="%screen_height%"/>
+-			</fill>
++			<background color="#ED6F02"/>
+ 
+ 			<image>
+ 				<image resource="splash_bg"/>
+@@ -40,13 +33,13 @@
+ 
+ 			<image>
+ 				<image resource="splash_logo"/>
+-				<placement x="540" y="%center_y%" placement="4"/>
++				<placement x="540" y="%center_y%-40" placement="4"/>
+ 			</image>
+ 
+ 			<text style="menu_text">
+ 				<placement x="540" y="%of%" placement="4"/>
+ 				<font resource="of" color="#ffffff"/>
+-				<text>OrangeFox</text>
++				<text>Rosemary</text>
+ 			</text>
+ 
+ 			<text style="menu_text">
 diff --git a/gui/theme/portrait_hdpi/themes/accent.xml b/gui/theme/portrait_hdpi/themes/accent.xml
 index eeb5417..cb3a30f 100644
 --- a/gui/theme/portrait_hdpi/themes/accent.xml
@@ -6689,6 +6774,74 @@ index 770e66f..38bbb48 100644
  		<variable name="theme_accent_dark" value="#COLOR_DARK#"/>
  		<variable name="theme_accent" value="#ACCENT_NAME#"/>
  	</variables>
+diff --git a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
+index 1e2b4db..71e5b89 100644
+--- a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
++++ b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
+@@ -1,37 +1,30 @@
+ <?xml version="1.0"?>
+-<!-- 
+-	OrangeFox Splash by OrangeFox Team
+-    Background logo idea by KMP design
+--->
+ <recovery>
+ 	<details>
+-		<resolution width="1080" h="1920"/>
++		<resolution width="1080" height="1920"/>
++		<author>Rosemary</author>
++		<title>OrangeFox Red Rosemary Splash</title>
++		<description>OrangeFox official red splash with Rosemary logo</description>
+ 		<themeversion>3</themeversion>
+ 	</details>
+-	
++
+ 	<resources>
+-		<image name="splash_logo" filename="SVG/Logos/logo_o.svg" retainaspect="1" scale="2.0"/>
+-		<image name="splash_bg" filename="Splash/user" retainaspect="1"/>
++		<image name="splash_logo" filename="Splash/logo_rosemary" retainaspect="1"/>
++		<image name="splash_bg" filename="Splash/original" retainaspect="1"/>
+ 		<font name="of" filename="EuclidFlex-Medium.ttf" size="64"/>
+ 		<font name="recovery" filename="EuclidFlex-Regular.ttf" size="52"/>
+ 	</resources>
+ 
+ 	<variables>
+-		<variable name="of" value="%screen_h%-400"/>
+-		<variable name="rec" value="%screen_h%-320"/>
++		<variable name="of" value="%screen_h%-380"/>
++		<variable name="rec" value="%screen_h%-300"/>
+ 		<variable name="screen_width" value="1080"/>
+ 		<variable name="screen_height" value="1920"/>
+-		<variable name="header_color" value="#000000"/>
+-		<variable name="background_color" value="#000000"/>
+ 	</variables>
+ 
+ 	<pages>
+ 		<page name="splash">
+-			<background color="%background_color%"/>
+-
+-			<fill color="%header_color%">
+-				<placement x="0" y="0" w="%screen_width%" h="%screen_height%"/>
+-			</fill>
++			<background color="#ED6F02"/>
+ 
+ 			<image>
+ 				<image resource="splash_bg"/>
+@@ -40,13 +33,13 @@
+ 
+ 			<image>
+ 				<image resource="splash_logo"/>
+-				<placement x="540" y="%center_y%" placement="4"/>
++				<placement x="540" y="%center_y%-40" placement="4"/>
+ 			</image>
+ 
+ 			<text style="menu_text">
+ 				<placement x="540" y="%of%" placement="4"/>
+ 				<font resource="of" color="#ffffff"/>
+-				<text>OrangeFox</text>
++				<text>Rosemary</text>
+ 			</text>
+ 
+ 			<text style="menu_text">
 diff --git a/gui/theme/portrait_hdpi/themes/style.xml b/gui/theme/portrait_hdpi/themes/style.xml
 index 39512a1..fdaf748 100644
 --- a/gui/theme/portrait_hdpi/themes/style.xml
