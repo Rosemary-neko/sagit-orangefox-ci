@@ -6625,10 +6625,10 @@ index 7dcffc2..71bc717 100644
  		<variable name="ws_cards_x2" value="412"/>
  		<variable name="ws_cards_x3" value="668"/>
 diff --git a/gui/theme/portrait_hdpi/splash.xml b/gui/theme/portrait_hdpi/splash.xml
-index 788d80a..0036797 100644
+index 788d80a..c5c32ef 100644
 --- a/gui/theme/portrait_hdpi/splash.xml
 +++ b/gui/theme/portrait_hdpi/splash.xml
-@@ -1,42 +1,30 @@
+@@ -1,46 +1,35 @@
  <?xml version="1.0"?>
 -<!-- 
 -	OrangeFox Splash by OrangeFox Team
@@ -6661,6 +6661,7 @@ index 788d80a..0036797 100644
 -		<variable name="rec" value="%screen_h%-320"/>
 +		<variable name="of" value="%screen_h%-380"/>
 +		<variable name="rec" value="%screen_h%-300"/>
++		<variable name="logo_y" value="%center_y%-40"/>
  		<variable name="screen_width" value="1080"/>
  		<variable name="screen_height" value="1920"/>
 -		<variable name="header_color" value="#000000"/>
@@ -6683,6 +6684,11 @@ index 788d80a..0036797 100644
  
  			<image>
  				<image resource="splash_logo"/>
+-				<placement x="540" y="%center_y%" placement="4"/>
++				<placement x="540" y="%logo_y%" placement="4"/>
+ 			</image>
+ 
+ 			<text style="menu_text">
 diff --git a/gui/theme/portrait_hdpi/themes/accent.xml b/gui/theme/portrait_hdpi/themes/accent.xml
 index eeb5417..cb3a30f 100644
 --- a/gui/theme/portrait_hdpi/themes/accent.xml
@@ -6736,10 +6742,10 @@ index 770e66f..38bbb48 100644
  		<variable name="theme_accent" value="#ACCENT_NAME#"/>
  	</variables>
 diff --git a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-index 1e2b4db..0036797 100644
+index 1e2b4db..c5c32ef 100644
 --- a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
 +++ b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-@@ -1,42 +1,30 @@
+@@ -1,46 +1,35 @@
  <?xml version="1.0"?>
 -<!-- 
 -	OrangeFox Splash by OrangeFox Team
@@ -6770,6 +6776,7 @@ index 1e2b4db..0036797 100644
 -		<variable name="rec" value="%screen_h%-320"/>
 +		<variable name="of" value="%screen_h%-380"/>
 +		<variable name="rec" value="%screen_h%-300"/>
++		<variable name="logo_y" value="%center_y%-40"/>
  		<variable name="screen_width" value="1080"/>
  		<variable name="screen_height" value="1920"/>
 -		<variable name="header_color" value="#000000"/>
@@ -6792,6 +6799,11 @@ index 1e2b4db..0036797 100644
  
  			<image>
  				<image resource="splash_logo"/>
+-				<placement x="540" y="%center_y%" placement="4"/>
++				<placement x="540" y="%logo_y%" placement="4"/>
+ 			</image>
+ 
+ 			<text style="menu_text">
 diff --git a/gui/theme/portrait_hdpi/themes/style.xml b/gui/theme/portrait_hdpi/themes/style.xml
 index 39512a1..fdaf748 100644
 --- a/gui/theme/portrait_hdpi/themes/style.xml
