@@ -1,8 +1,8 @@
 diff --git a/gui/gui.cpp b/gui/gui.cpp
-index e03fe91..5fa1997 100644
+index e03fe91..a4c3997 100644
 --- a/gui/gui.cpp
 +++ b/gui/gui.cpp
-@@ -282,35 +282,37 @@ bool InputHandler::processInput(int timeout_ms)
+@@ -282,35 +282,38 @@ bool InputHandler::processInput(int timeout_ms)
  		break;
  
  	case EV_KEY:
@@ -58,10 +58,11 @@ index e03fe91..5fa1997 100644
 +					PageManager::NotifyKey(KEY_BACK, false);
 +				}
 +			} else {
++				// Home always returns to the main page, regardless of the
++				// current page's XML action map.
 +				while (PageManager::HasOverlay())
 +					gui_changeOverlay("");
-+				PageManager::NotifyKey(KEY_HOMEPAGE, true);
-+				PageManager::NotifyKey(KEY_HOMEPAGE, false);
++				gui_changePage("main");
 +			}
 +			DataManager::Vibrate("tw_button_vibrate");
 +			return true;
@@ -69,7 +70,7 @@ index e03fe91..5fa1997 100644
  			process_EV_KEY(ev);
  		}
  		break;
-@@ -357,19 +359,34 @@ void InputHandler::processHoldAndRepeat()
+@@ -357,19 +360,34 @@ void InputHandler::processHoldAndRepeat()
  		LOGEVENT("KEY_HOLD: %ld\n", mtime);
  		mime = mtime;
  		gettimeofday(&touchStart, NULL);
@@ -113,7 +114,7 @@ index e03fe91..5fa1997 100644
  		}
  	}
  	else if (key_status == KS_KEY_PRESSED && kb->AreKeysPressed(KEY_VOLUMEUP, KEY_VOLUMEDOWN) && mtime >= 3000)
-@@ -471,7 +488,9 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -471,7 +489,9 @@ void InputHandler::process_EV_KEY(input_event& ev)
  		else
  			kb->KeyUp(KEY_BACK);
  	} else if (ev.value != 0) {
@@ -124,7 +125,7 @@ index e03fe91..5fa1997 100644
  #ifdef TW_USE_KEY_CODE_TOUCH_SYNC
  		if (ev.code == TW_USE_KEY_CODE_TOUCH_SYNC) {
  			LOGEVENT("key code %i key press == touch start %i %i\n", TW_USE_KEY_CODE_TOUCH_SYNC, x, y);
-@@ -479,6 +498,34 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -479,6 +499,34 @@ void InputHandler::process_EV_KEY(input_event& ev)
  			return;
  		}
  #endif
@@ -159,7 +160,7 @@ index e03fe91..5fa1997 100644
  		if (kb->KeyDown(ev.code) >= 0) {
  			// Key repeat is enabled for this key
  			key_status = KS_KEY_PRESSED;
-@@ -518,10 +565,10 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -518,10 +566,10 @@ void InputHandler::process_EV_KEY(input_event& ev)
  				}
  			}
  		}
