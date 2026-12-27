@@ -1,8 +1,8 @@
 diff --git a/gui/gui.cpp b/gui/gui.cpp
-index e03fe91..49ba41a 100644
+index e03fe91..5fa1997 100644
 --- a/gui/gui.cpp
 +++ b/gui/gui.cpp
-@@ -282,35 +282,43 @@ bool InputHandler::processInput(int timeout_ms)
+@@ -282,35 +282,37 @@ bool InputHandler::processInput(int timeout_ms)
  		break;
  
  	case EV_KEY:
@@ -35,47 +35,41 @@ index e03fe91..49ba41a 100644
 -		          }
 -	            }
 -	        } else if (ev.code != KEY_BACK && (ev.code < BTN_DIGI || ev.code > BTN_TOOL_QUADTAP)) { // skip touch-related codes
-+		// Xiaomi Mi 6 capacitive keys: menu (139) / home (102) / back (158)
-+		// Handle them here instead of routing through HardwareKeyboard, which
-+		// leaves key repeat (mLastKey) stuck on KEY_MENU/KEY_HOME and keeps
-+		// key_status in KS_KEY_PRESSED so chord timing is broken.
++		// Xiaomi Mi 6 capacitive keys (DTB: 0x9e BACK, 0x8b MENU, 0x66 HOME).
++		// Use the theme's own key actions (home/back/menu) and act on the
++		// initial press so navigation does not depend on a release event.
 +		if (ev.code == KEY_MENU || ev.code == KEY_HOME ||
 +		    ev.code == KEY_BACK || ev.code == KEY_HOMEPAGE) {
-+			if (ev.value == 1) {
-+				// Ignore repeats while held; execute on release like normal buttons
-+				blankTimer.resetTimerAndUnblank();
++			blankTimer.resetTimerAndUnblank();
++			if (ev.value != 1)
 +				return true;
-+			}
-+			if (ev.value == 0 && DataManager::GetIntValue("tw_busy") == 0) {
-+				if (ev.code == KEY_MENU) {
-+					// Toggle console overlay
-+					if (PageManager::HasOverlay())
-+						gui_changeOverlay("");
-+					else
-+						PageManager::ChangeOverlay("console");
-+					DataManager::Vibrate("tw_button_vibrate");
-+				} else if (ev.code == KEY_BACK) {
-+					// Close top overlay if any, otherwise let the page handle back
-+					if (PageManager::HasOverlay()) {
-+						gui_changeOverlay("");
-+					} else {
-+						PageManager::NotifyKey(KEY_BACK, true);
-+						PageManager::NotifyKey(KEY_BACK, false);
-+					}
-+					DataManager::Vibrate("tw_button_vibrate");
-+				} else if (ev.code == KEY_HOME || ev.code == KEY_HOMEPAGE) {
-+					// Close overlays and return to main page
-+					while (PageManager::HasOverlay())
-+						gui_changeOverlay("");
-+					gui_changePage("main");
-+					DataManager::Vibrate("tw_button_vibrate");
++			if (DataManager::GetIntValue("tw_busy") != 0)
++				return true;
++			if (ev.code == KEY_MENU) {
++				if (PageManager::HasOverlay())
++					gui_changeOverlay("");
++				else
++					gui_changeOverlay("console");
++			} else if (ev.code == KEY_BACK) {
++				if (PageManager::HasOverlay())
++					gui_changeOverlay("");
++				else {
++					PageManager::NotifyKey(KEY_BACK, true);
++					PageManager::NotifyKey(KEY_BACK, false);
 +				}
++			} else {
++				while (PageManager::HasOverlay())
++					gui_changeOverlay("");
++				PageManager::NotifyKey(KEY_HOMEPAGE, true);
++				PageManager::NotifyKey(KEY_HOMEPAGE, false);
 +			}
++			DataManager::Vibrate("tw_button_vibrate");
++			return true;
 +		} else if (ev.code != KEY_BACK && (ev.code < BTN_DIGI || ev.code > BTN_TOOL_QUADTAP)) { // skip touch-related codes
  			process_EV_KEY(ev);
  		}
  		break;
-@@ -357,19 +365,34 @@ void InputHandler::processHoldAndRepeat()
+@@ -357,19 +359,34 @@ void InputHandler::processHoldAndRepeat()
  		LOGEVENT("KEY_HOLD: %ld\n", mtime);
  		mime = mtime;
  		gettimeofday(&touchStart, NULL);
@@ -119,7 +113,7 @@ index e03fe91..49ba41a 100644
  		}
  	}
  	else if (key_status == KS_KEY_PRESSED && kb->AreKeysPressed(KEY_VOLUMEUP, KEY_VOLUMEDOWN) && mtime >= 3000)
-@@ -471,7 +494,9 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -471,7 +488,9 @@ void InputHandler::process_EV_KEY(input_event& ev)
  		else
  			kb->KeyUp(KEY_BACK);
  	} else if (ev.value != 0) {
@@ -130,15 +124,28 @@ index e03fe91..49ba41a 100644
  #ifdef TW_USE_KEY_CODE_TOUCH_SYNC
  		if (ev.code == TW_USE_KEY_CODE_TOUCH_SYNC) {
  			LOGEVENT("key code %i key press == touch start %i %i\n", TW_USE_KEY_CODE_TOUCH_SYNC, x, y);
-@@ -479,6 +504,21 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -479,6 +498,34 @@ void InputHandler::process_EV_KEY(input_event& ev)
  			return;
  		}
  #endif
-+		// Immediate power+voldown screenshot (regardless of press order):
-+		// both keys are down at this moment -> capture now and consume both.
-+		if ((ev.code == KEY_VOLUMEDOWN || ev.code == KEY_POWER) &&
-+		    kb->IsKeyDown(KEY_POWER) && kb->IsKeyDown(KEY_VOLUMEDOWN)) {
-+			kb->KeyDown(ev.code); // record in mPressedKeys before consume
++		// Immediate power+voldown screenshot (regardless of press order).
++		// Check the *other* key in mPressedKeys before adding the current one;
++		// the previous check required both keys to already be present, so a
++		// quick two-key press never entered this branch.
++		if (ev.value == 1 && ev.code == KEY_VOLUMEDOWN && kb->IsKeyDown(KEY_POWER)) {
++			kb->KeyDown(ev.code);
++			GUIAction::screenshotImpl("");
++			DataManager::Vibrate("tw_button_vibrate");
++			g_suppress_power_toggle_until_ms = nowMs() + 1500;
++			kb->ConsumeKeyRelease(KEY_POWER);
++			kb->ConsumeKeyRelease(KEY_VOLUMEDOWN);
++			key_status = KS_NONE;
++			touch_status = TS_NONE;
++			mime = 0;
++			return;
++		}
++		if (ev.value == 1 && ev.code == KEY_POWER && kb->IsKeyDown(KEY_VOLUMEDOWN)) {
++			kb->KeyDown(ev.code);
 +			GUIAction::screenshotImpl("");
 +			DataManager::Vibrate("tw_button_vibrate");
 +			g_suppress_power_toggle_until_ms = nowMs() + 1500;
@@ -152,7 +159,7 @@ index e03fe91..49ba41a 100644
  		if (kb->KeyDown(ev.code) >= 0) {
  			// Key repeat is enabled for this key
  			key_status = KS_KEY_PRESSED;
-@@ -518,10 +558,10 @@ void InputHandler::process_EV_KEY(input_event& ev)
+@@ -518,10 +565,10 @@ void InputHandler::process_EV_KEY(input_event& ev)
  				}
  			}
  		}
@@ -6451,7 +6458,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/gui/theme/portrait_hdpi/pages/customization.xml b/gui/theme/portrait_hdpi/pages/customization.xml
-index 3d5cc9b..7de6030 100644
+index 3d5cc9b..d6f77b3 100644
 --- a/gui/theme/portrait_hdpi/pages/customization.xml
 +++ b/gui/theme/portrait_hdpi/pages/customization.xml
 @@ -1611,6 +1611,24 @@
@@ -6509,6 +6516,15 @@ index 3d5cc9b..7de6030 100644
  			</listbox>
  
  			<template name="gestures"/>
+@@ -1852,7 +1871,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle_lim">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>%tw_zip_location_tmp%</text>
+ 			</text>
+ 				
 @@ -1960,8 +1979,8 @@
  					fi;
  				
@@ -6566,22 +6582,122 @@ index 3d5cc9b..7de6030 100644
  					fi;
  
  					twrp xset spl_parsed=1;
-diff --git a/gui/theme/portrait_hdpi/pages/templates/base.xml b/gui/theme/portrait_hdpi/pages/templates/base.xml
-index 1c3cc32..8a6f49b 100644
---- a/gui/theme/portrait_hdpi/pages/templates/base.xml
-+++ b/gui/theme/portrait_hdpi/pages/templates/base.xml
-@@ -352,6 +352,12 @@
-         
-         <!-- Headers -->
-         <template name="ab_main">
-+			<fill color="%theme_accent_light%">
-+				<placement x="0" y="0" w="%screen_w%" h="72"/>
-+			</fill>
-+			<fill color="%theme_accent_dark%">
-+				<placement x="0" y="72" w="%screen_w%" h="168"/>
-+			</fill>
- 			<template name="status_bg"/>
- 		</template>
+diff --git a/gui/theme/portrait_hdpi/pages/dialogs.xml b/gui/theme/portrait_hdpi/pages/dialogs.xml
+index 6658b36..18260de 100644
+--- a/gui/theme/portrait_hdpi/pages/dialogs.xml
++++ b/gui/theme/portrait_hdpi/pages/dialogs.xml
+@@ -48,6 +48,10 @@
+ 					<action function="set">tw_fm_isfolder=1</action>
+ 					<action function="page">filemanageroptions</action>
+ 				</listitem>
++				<listitem name="屏幕截图">
++					<icon res="bs_btn_set_screen"/>
++					<action function="screenshot"/>
++				</listitem>
+ 			</listbox>
+ 
+ 			<template name="keys"/>
+diff --git a/gui/theme/portrait_hdpi/pages/install.xml b/gui/theme/portrait_hdpi/pages/install.xml
+index 8787a8e..9bb68f7 100644
+--- a/gui/theme/portrait_hdpi/pages/install.xml
++++ b/gui/theme/portrait_hdpi/pages/install.xml
+@@ -15,7 +15,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>{@zip_queue_count}</text>
+ 			</text>
+ 
+@@ -168,7 +168,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>%fox_m_name%</text>
+ 			</text>
+ 			
+@@ -290,7 +290,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>{@zip_queue_count}</text>
+ 			</text>
+ 
+@@ -602,7 +602,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle_lim">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>%tw_zip_location_tmp%</text>
+ 			</text>
+ 
+@@ -646,7 +646,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle_lim">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>%tw_file%</text>
+ 			</text>
+ 
+@@ -674,7 +674,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle_lim">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>%tw_file%</text>
+ 			</text>
+ 
+@@ -693,7 +693,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>%tw_zip_index% {@of} %qcount_temp%</text>
+ 			</text>
+ 
+@@ -759,7 +759,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>{@install_reboot}</text>
+ 			</text>
+ 
+@@ -802,7 +802,7 @@
+ 			</text>
+ 
+ 			<text style="text_ab_subtitle">
+-				<placement x="%col1_x%" y="%row1_2_y%"/>
++				<placement x="%col1_x%" y="%row1_2a_y%"/>
+ 				<text>{@image_flashed}</text>
+ 			</text>
+ 
+diff --git a/gui/theme/portrait_hdpi/pages/main.xml b/gui/theme/portrait_hdpi/pages/main.xml
+index eb0a35d..f299194 100644
+--- a/gui/theme/portrait_hdpi/pages/main.xml
++++ b/gui/theme/portrait_hdpi/pages/main.xml
+@@ -81,6 +81,12 @@
+ 				<action function="set">tw_clear_destination=navbar</action>
+ 				<action function="page">clear_vars</action>
+ 			</action>
++			<action>
++				<touch key="home"/>
++			</action>
++			<action>
++				<touch key="back"/>
++			</action>
+ 		</page>
+ 
  
 diff --git a/gui/theme/portrait_hdpi/pages/templates/templates.xml b/gui/theme/portrait_hdpi/pages/templates/templates.xml
 index 9dd03df..2b093ec 100644
@@ -6625,10 +6741,10 @@ index 7dcffc2..71bc717 100644
  		<variable name="ws_cards_x2" value="412"/>
  		<variable name="ws_cards_x3" value="668"/>
 diff --git a/gui/theme/portrait_hdpi/splash.xml b/gui/theme/portrait_hdpi/splash.xml
-index 788d80a..5933821 100644
+index 788d80a..ae00a0b 100644
 --- a/gui/theme/portrait_hdpi/splash.xml
 +++ b/gui/theme/portrait_hdpi/splash.xml
-@@ -1,46 +1,35 @@
+@@ -1,46 +1,34 @@
  <?xml version="1.0"?>
 -<!-- 
 -	OrangeFox Splash by OrangeFox Team
@@ -6651,7 +6767,6 @@ index 788d80a..5933821 100644
 -		<font name="of" filename="InterDisplay-Medium.ttf" size="64"/>
 -		<font name="recovery" filename="InterDisplay-Regular.ttf" size="52"/>
 +		<image name="splash_logo" filename="Splash/logo_rosemary" retainaspect="1"/>
-+		<!-- <image name="splash_bg" filename="Splash/original" retainaspect="1"/> -->
 +		<font name="of" filename="EuclidFlex-Medium.ttf" size="64"/>
 +		<font name="recovery" filename="EuclidFlex-Regular.ttf" size="52"/>
  	</resources>
@@ -6740,10 +6855,10 @@ index 770e66f..38bbb48 100644
  		<variable name="theme_accent" value="#ACCENT_NAME#"/>
  	</variables>
 diff --git a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-index 1e2b4db..5933821 100644
+index 1e2b4db..ae00a0b 100644
 --- a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
 +++ b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-@@ -1,17 +1,16 @@
+@@ -1,17 +1,15 @@
  <?xml version="1.0"?>
 -<!-- 
 -	OrangeFox Splash by OrangeFox Team
@@ -6764,11 +6879,10 @@ index 1e2b4db..5933821 100644
 -		<image name="splash_logo" filename="SVG/Logos/logo_o.svg" retainaspect="1" scale="2.0"/>
 -		<image name="splash_bg" filename="Splash/user" retainaspect="1"/>
 +		<image name="splash_logo" filename="Splash/logo_rosemary" retainaspect="1"/>
-+		<!-- <image name="splash_bg" filename="Splash/original" retainaspect="1"/> -->
  		<font name="of" filename="EuclidFlex-Medium.ttf" size="64"/>
  		<font name="recovery" filename="EuclidFlex-Regular.ttf" size="52"/>
  	</resources>
-@@ -19,28 +18,18 @@
+@@ -19,28 +17,18 @@
  	<variables>
  		<variable name="of" value="%screen_h%-400"/>
  		<variable name="rec" value="%screen_h%-320"/>
