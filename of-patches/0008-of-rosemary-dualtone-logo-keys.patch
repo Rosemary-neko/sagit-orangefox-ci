@@ -6451,66 +6451,35 @@ literal 0
 HcmV?d00001
 
 diff --git a/gui/theme/portrait_hdpi/pages/customization.xml b/gui/theme/portrait_hdpi/pages/customization.xml
-index 3d5cc9b..698a13e 100644
+index 3d5cc9b..7de6030 100644
 --- a/gui/theme/portrait_hdpi/pages/customization.xml
 +++ b/gui/theme/portrait_hdpi/pages/customization.xml
-@@ -1611,6 +1611,55 @@
+@@ -1611,6 +1611,24 @@
  				<action function="set">update_style=1</action>
  			</action>
  			
-+			<!-- Rosemary dual tone -->
++			<!-- Rosemary accent swatch: fills the unused fourth slot in the existing color row -->
 +			<image>
-+				<condition var1="theme_style" op="!=" var2="Dark"/>
-+				<condition var1="theme_style" op="!=" var2="Cream"/>
-+				<placement x="%ws_cards_x1%" y="%ws_cards_y6%" placement="4"/>
++				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
 +				<image resource="style_shadow"/>
 +			</image>
-+
 +			<button>
-+				<condition var1="theme_style" op="!=" var2="Dark"/>
-+				<condition var1="theme_style" op="!=" var2="Cream"/>
-+				<placement x="%ws_cards_x1%" y="%ws_cards_y6%" placement="4"/>
++				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
 +				<image resource="accent_rosemary"/>
 +				<action function="set">theme_accent_tmp=Rosemary</action>
 +				<action function="set">theme_accent_light_tmp=#72A1BF</action>
 +				<action function="set">theme_accent_dark_tmp=#5A8FAE</action>
 +			</button>
-+
 +			<image>
-+				<condition var1="theme_style" op="!=" var2="Dark"/>
-+				<condition var1="theme_style" op="!=" var2="Cream"/>
-+				<placement x="%ws_cards_x1%" y="%ws_cards_y6%" placement="4"/>
 +				<condition var1="theme_accent_tmp" var2="Rosemary"/>
-+				<image resource="accent_apply"/>
-+			</image>
-+
-+			<!-- Also allow Rosemary on Dark/Black style (where standard accents are hidden) -->
-+			<image>
-+				<condition var1="theme_style" var2="Dark"/>
-+				<placement x="%ws_cards_x1%" y="%ws_cards_y3%" placement="4"/>
-+				<image resource="style_shadow"/>
-+			</image>
-+			<button>
-+				<condition var1="theme_style" var2="Dark"/>
-+				<placement x="%ws_cards_x1%" y="%ws_cards_y3%" placement="4"/>
-+				<image resource="accent_rosemary"/>
-+				<action function="set">theme_accent_tmp=Rosemary</action>
-+				<action function="set">theme_accent_light_tmp=#72A1BF</action>
-+				<action function="set">theme_accent_dark_tmp=#5A8FAE</action>
-+				<action function="set">theme_style_tmp=Dark</action>
-+				<action function="set">theme_style_act_tmp=Default</action>
-+			</button>
-+			<image>
-+				<condition var1="theme_style" var2="Dark"/>
-+				<condition var1="theme_accent_tmp" var2="Rosemary"/>
-+				<placement x="%ws_cards_x1%" y="%ws_cards_y3%" placement="4"/>
++				<placement x="%ws_cards_x4%" y="%ws_cards_y2%" placement="4"/>
 +				<image resource="accent_apply"/>
 +			</image>
 +
  			<action>
  				<condition var1="theme_accent_tmp" op="modified"/>
  				<action function="set">needs_repack=1</action>
-@@ -1645,11 +1694,11 @@
+@@ -1645,11 +1663,11 @@
  			<button style="actionbar">
  				<condition var1="spl_bg_user" var2="1"/>
  				<placement x="%ab_btn1_x%" y="%ab_y%" placement="4"/>
@@ -6521,19 +6490,11 @@ index 3d5cc9b..698a13e 100644
 +				<action function="set">spl_logo_type=r</action>
  				<action function="set">spl_ofr=1</action>
 -				<action function="set">spl_bg_color=#000000</action>
-+				<action function="set">spl_bg_color=#ED6F02</action>
++				<action function="set">spl_bg_color=#72A1BF</action>
  				<action function="page">ext_custom_splash</action>
  			</button>
  
-@@ -1736,6 +1785,7 @@
- 				<listitem name="{@spl_image}">#00000000</listitem>
- 				<listitem name="{@spl_accent}"><condition var1="accent" op="!=" var2="#d86100"/><condition var1="accent" op="!=" var2="#ed6f02"/>%accent%</listitem>
- 				<listitem name="{@spl_orange}">#ED6F02</listitem>
-+				<listitem name="Rosemary Blue">#72A1BF</listitem>
- 				<listitem name="{@spl_white}">#FFFFFF</listitem>
- 				<listitem name="{@spl_black}">#000000</listitem>
- 				<listitem name="{@spl_night}">#1E1F22</listitem>
-@@ -1792,12 +1842,13 @@
+@@ -1792,12 +1810,13 @@
  			</listbox>
  
  			<listbox style="radiobox_group">
@@ -6548,7 +6509,7 @@ index 3d5cc9b..698a13e 100644
  			</listbox>
  
  			<template name="gestures"/>
-@@ -1960,8 +2011,8 @@
+@@ -1960,8 +1979,8 @@
  					fi;
  				
  					#Accent
@@ -6559,7 +6520,7 @@ index 3d5cc9b..698a13e 100644
  							cat "/twres/themes/sed/accent.xml" | sed -e "
  							s/#ACCENT_NAME#/%theme_accent_tmp%/g;
  							s/#COLOR#/%theme_accent_dark_tmp%/g;
-@@ -2013,6 +2064,7 @@
+@@ -2013,6 +2032,7 @@
  				<action function="wlfw"/>
  				<action function="cmd">
  						if [[ '%spl_bg_user%' = '1' ]]; then
@@ -6567,7 +6528,7 @@ index 3d5cc9b..698a13e 100644
  							[[ '%spl_logo_type%' = 'o' ]] &amp;&amp; logo_color=F86314;
  							[[ '%spl_logo_type%' = 'w' ]] &amp;&amp; logo_color=ffffff;
  							[[ '%spl_logo_type%' = 'd' ]] &amp;&amp; logo_color=353535;
-@@ -2047,6 +2099,10 @@
+@@ -2047,6 +2067,10 @@
  							s/#LOGO_ON#/${logo_on}/g;
  							s/#BG_IMG#/${bg_on}/g
  							" > /tmp/orangefox/ramdisk/twres/splash.xml;
@@ -6578,11 +6539,11 @@ index 3d5cc9b..698a13e 100644
  						else
  							cat "/twres/themes/sed/splash_orig.xml" > /tmp/orangefox/ramdisk/twres/splash.xml;
  						fi;
-@@ -2086,6 +2142,12 @@
+@@ -2086,6 +2110,12 @@
  					spl_bg_color_string=`cat $splash | grep 'background color='`;
  					spl_text_string=`cat $splash | grep 'text style='`;
  
-+					echo ${spl_logo_string} | grep 'logo_rosemary.png' > /dev/null;
++					echo ${spl_logo_string} | grep 'logo_rosemary' > /dev/null;
 +					if [ $? -eq 0 ]; then
 +						spl_logo_type=r;
 +						twrp xset spl_logo_type=r;
@@ -6591,20 +6552,33 @@ index 3d5cc9b..698a13e 100644
  					echo ${spl_logo_string} | grep '!--' > /dev/null;
  					if [ $? -ne 0 ]; then
  						spl_logo_type=`echo ${spl_logo_string} | sed 's/.*\/logo_\(.\).*/\1/'`;
+@@ -2118,8 +2148,11 @@
+ 
+ 					cat $splash | grep "SED Splash";
+ 					if [ $? -ne 0 ]; then
+-						twrp xset spl_bg_user=0;
+-						twrp xset spl_bg_on=0;
++						cat $splash | grep "logo_rosemary" > /dev/null;
++						if [ $? -ne 0 ]; then
++							twrp xset spl_bg_user=0;
++							twrp xset spl_bg_on=0;
++						fi;
+ 					fi;
+ 
+ 					twrp xset spl_parsed=1;
 diff --git a/gui/theme/portrait_hdpi/pages/templates/base.xml b/gui/theme/portrait_hdpi/pages/templates/base.xml
-index 1c3cc32..152fa2f 100644
+index 1c3cc32..8a6f49b 100644
 --- a/gui/theme/portrait_hdpi/pages/templates/base.xml
 +++ b/gui/theme/portrait_hdpi/pages/templates/base.xml
-@@ -352,6 +352,13 @@
+@@ -352,6 +352,12 @@
          
          <!-- Headers -->
          <template name="ab_main">
-+			<!-- Rosemary dual-tone header: primary #72A1BF status bar, secondary #5A8FAE title area -->
 +			<fill color="%theme_accent_light%">
 +				<placement x="0" y="0" w="%screen_w%" h="72"/>
 +			</fill>
 +			<fill color="%theme_accent_dark%">
-+				<placement x="0" y="72" w="%screen_w%" h="%ab_h%-72"/>
++				<placement x="0" y="72" w="%screen_w%" h="168"/>
 +			</fill>
  			<template name="status_bg"/>
  		</template>
@@ -6651,10 +6625,10 @@ index 7dcffc2..71bc717 100644
  		<variable name="ws_cards_x2" value="412"/>
  		<variable name="ws_cards_x3" value="668"/>
 diff --git a/gui/theme/portrait_hdpi/splash.xml b/gui/theme/portrait_hdpi/splash.xml
-index 788d80a..4ca81ee 100644
+index 788d80a..10d3a60 100644
 --- a/gui/theme/portrait_hdpi/splash.xml
 +++ b/gui/theme/portrait_hdpi/splash.xml
-@@ -1,37 +1,30 @@
+@@ -1,46 +1,35 @@
  <?xml version="1.0"?>
 -<!-- 
 -	OrangeFox Splash by OrangeFox Team
@@ -6665,8 +6639,8 @@ index 788d80a..4ca81ee 100644
 -		<resolution width="1080" h="1920"/>
 +		<resolution width="1080" height="1920"/>
 +		<author>Rosemary</author>
-+		<title>OrangeFox Red Rosemary Splash</title>
-+		<description>OrangeFox official red splash with Rosemary logo</description>
++		<title>OrangeFox Rosemary Splash</title>
++		<description>Rosemary cat logo on the accent color background</description>
  		<themeversion>3</themeversion>
  	</details>
 -	
@@ -6677,7 +6651,7 @@ index 788d80a..4ca81ee 100644
 -		<font name="of" filename="InterDisplay-Medium.ttf" size="64"/>
 -		<font name="recovery" filename="InterDisplay-Regular.ttf" size="52"/>
 +		<image name="splash_logo" filename="Splash/logo_rosemary" retainaspect="1"/>
-+		<image name="splash_bg" filename="Splash/original" retainaspect="1"/>
++		<!-- <image name="splash_bg" filename="Splash/original" retainaspect="1"/> -->
 +		<font name="of" filename="EuclidFlex-Medium.ttf" size="64"/>
 +		<font name="recovery" filename="EuclidFlex-Regular.ttf" size="52"/>
  	</resources>
@@ -6685,6 +6659,7 @@ index 788d80a..4ca81ee 100644
  	<variables>
 -		<variable name="of" value="%screen_h%-400"/>
 -		<variable name="rec" value="%screen_h%-320"/>
++		<variable name="logo_y" value="%center_y%-40"/>
 +		<variable name="of" value="%screen_h%-380"/>
 +		<variable name="rec" value="%screen_h%-300"/>
  		<variable name="screen_width" value="1080"/>
@@ -6700,16 +6675,17 @@ index 788d80a..4ca81ee 100644
 -			<fill color="%header_color%">
 -				<placement x="0" y="0" w="%screen_width%" h="%screen_height%"/>
 -			</fill>
-+			<background color="#ED6F02"/>
- 
- 			<image>
- 				<image resource="splash_bg"/>
-@@ -40,7 +33,7 @@
+-
+-			<image>
+-				<image resource="splash_bg"/>
+-				<placement x="540" y="%center_y%" placement="4"/>
+-			</image>
++			<background color="#72A1BF"/>
  
  			<image>
  				<image resource="splash_logo"/>
 -				<placement x="540" y="%center_y%" placement="4"/>
-+				<placement x="540" y="%center_y%-40" placement="4"/>
++				<placement x="540" y="%logo_y%" placement="4"/>
  			</image>
  
  			<text style="menu_text">
@@ -6766,10 +6742,10 @@ index 770e66f..38bbb48 100644
  		<variable name="theme_accent" value="#ACCENT_NAME#"/>
  	</variables>
 diff --git a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-index 1e2b4db..4ca81ee 100644
+index 1e2b4db..10d3a60 100644
 --- a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
 +++ b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-@@ -1,37 +1,30 @@
+@@ -1,46 +1,35 @@
  <?xml version="1.0"?>
 -<!-- 
 -	OrangeFox Splash by OrangeFox Team
@@ -6780,8 +6756,8 @@ index 1e2b4db..4ca81ee 100644
 -		<resolution width="1080" h="1920"/>
 +		<resolution width="1080" height="1920"/>
 +		<author>Rosemary</author>
-+		<title>OrangeFox Red Rosemary Splash</title>
-+		<description>OrangeFox official red splash with Rosemary logo</description>
++		<title>OrangeFox Rosemary Splash</title>
++		<description>Rosemary cat logo on the accent color background</description>
  		<themeversion>3</themeversion>
  	</details>
 -	
@@ -6790,7 +6766,7 @@ index 1e2b4db..4ca81ee 100644
 -		<image name="splash_logo" filename="SVG/Logos/logo_o.svg" retainaspect="1" scale="2.0"/>
 -		<image name="splash_bg" filename="Splash/user" retainaspect="1"/>
 +		<image name="splash_logo" filename="Splash/logo_rosemary" retainaspect="1"/>
-+		<image name="splash_bg" filename="Splash/original" retainaspect="1"/>
++		<!-- <image name="splash_bg" filename="Splash/original" retainaspect="1"/> -->
  		<font name="of" filename="EuclidFlex-Medium.ttf" size="64"/>
  		<font name="recovery" filename="EuclidFlex-Regular.ttf" size="52"/>
  	</resources>
@@ -6798,6 +6774,7 @@ index 1e2b4db..4ca81ee 100644
  	<variables>
 -		<variable name="of" value="%screen_h%-400"/>
 -		<variable name="rec" value="%screen_h%-320"/>
++		<variable name="logo_y" value="%center_y%-40"/>
 +		<variable name="of" value="%screen_h%-380"/>
 +		<variable name="rec" value="%screen_h%-300"/>
  		<variable name="screen_width" value="1080"/>
@@ -6813,16 +6790,17 @@ index 1e2b4db..4ca81ee 100644
 -			<fill color="%header_color%">
 -				<placement x="0" y="0" w="%screen_width%" h="%screen_height%"/>
 -			</fill>
-+			<background color="#ED6F02"/>
- 
- 			<image>
- 				<image resource="splash_bg"/>
-@@ -40,7 +33,7 @@
+-
+-			<image>
+-				<image resource="splash_bg"/>
+-				<placement x="540" y="%center_y%" placement="4"/>
+-			</image>
++			<background color="#72A1BF"/>
  
  			<image>
  				<image resource="splash_logo"/>
 -				<placement x="540" y="%center_y%" placement="4"/>
-+				<placement x="540" y="%center_y%-40" placement="4"/>
++				<placement x="540" y="%logo_y%" placement="4"/>
  			</image>
  
  			<text style="menu_text">
