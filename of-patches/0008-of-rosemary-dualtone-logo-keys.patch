@@ -6625,7 +6625,7 @@ index 7dcffc2..71bc717 100644
  		<variable name="ws_cards_x2" value="412"/>
  		<variable name="ws_cards_x3" value="668"/>
 diff --git a/gui/theme/portrait_hdpi/splash.xml b/gui/theme/portrait_hdpi/splash.xml
-index 788d80a..c5c32ef 100644
+index 788d80a..5933821 100644
 --- a/gui/theme/portrait_hdpi/splash.xml
 +++ b/gui/theme/portrait_hdpi/splash.xml
 @@ -1,46 +1,35 @@
@@ -6657,11 +6657,9 @@ index 788d80a..c5c32ef 100644
  	</resources>
  
  	<variables>
--		<variable name="of" value="%screen_h%-400"/>
--		<variable name="rec" value="%screen_h%-320"/>
-+		<variable name="of" value="%screen_h%-380"/>
-+		<variable name="rec" value="%screen_h%-300"/>
-+		<variable name="logo_y" value="%center_y%-40"/>
+ 		<variable name="of" value="%screen_h%-400"/>
+ 		<variable name="rec" value="%screen_h%-320"/>
++		<variable name="logo_y" value="%center_y%"/>
  		<variable name="screen_width" value="1080"/>
  		<variable name="screen_height" value="1920"/>
 -		<variable name="header_color" value="#000000"/>
@@ -6742,10 +6740,10 @@ index 770e66f..38bbb48 100644
  		<variable name="theme_accent" value="#ACCENT_NAME#"/>
  	</variables>
 diff --git a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-index 1e2b4db..c5c32ef 100644
+index 1e2b4db..5933821 100644
 --- a/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
 +++ b/gui/theme/portrait_hdpi/themes/sed/splash_orig.xml
-@@ -1,46 +1,35 @@
+@@ -1,17 +1,16 @@
  <?xml version="1.0"?>
 -<!-- 
 -	OrangeFox Splash by OrangeFox Team
@@ -6770,13 +6768,11 @@ index 1e2b4db..c5c32ef 100644
  		<font name="of" filename="EuclidFlex-Medium.ttf" size="64"/>
  		<font name="recovery" filename="EuclidFlex-Regular.ttf" size="52"/>
  	</resources>
- 
+@@ -19,28 +18,18 @@
  	<variables>
--		<variable name="of" value="%screen_h%-400"/>
--		<variable name="rec" value="%screen_h%-320"/>
-+		<variable name="of" value="%screen_h%-380"/>
-+		<variable name="rec" value="%screen_h%-300"/>
-+		<variable name="logo_y" value="%center_y%-40"/>
+ 		<variable name="of" value="%screen_h%-400"/>
+ 		<variable name="rec" value="%screen_h%-320"/>
++		<variable name="logo_y" value="%center_y%"/>
  		<variable name="screen_width" value="1080"/>
  		<variable name="screen_height" value="1920"/>
 -		<variable name="header_color" value="#000000"/>
